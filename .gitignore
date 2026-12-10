@@ -1,0 +1,54 @@
+﻿# ------------------------------------------------------------------------------
+# RIPPLE .gitignore
+# Project: RIPPLE — An Interactive Information Diffusion Laboratory
+# ------------------------------------------------------------------------------
+
+# --- R Session and Workspace Artifacts ---
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.Rprofile.site
+
+# --- RStudio Project and User State ---
+.Rproj.user/
+
+# --- renv Dependency Management ---
+renv/library/
+renv/local/
+renv/staging/
+renv/cache/
+renv/python/
+
+# --- Shiny Development Artifacts ---
+shiny_bookmarks/
+app_state/
+
+# --- Testing and Build Artifacts ---
+.Rcheck/
+*.tar.gz
+*.Rcheck
+tests/testthat/_snaps/
+
+# --- Logs, Temporary Files, and Output ---
+*.log
+*.tmp
+*.temp
+output/tmp/
+debug/
+
+# --- OS-Generated Files ---
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# --- Editor Configurations ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
