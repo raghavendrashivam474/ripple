@@ -1,0 +1,14 @@
+Package: ripple
+Type: Package
+Title: RIPPLE: An Interactive Information Diffusion Laboratory
+Version: 0.0.0.9000
+Authors@R: person(given = "Raghavendra", family = "Singh", role = c("aut", "cre"))
+Description: An educational computational modelling platform for exploring
+how information propagates through interconnected populations, using a
+hybrid of agent-based network simulation and aggregate mathematical
+compartment models. Pre-release engineering foundation.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.4.0)
+Imports: shiny, igraph, ggplot2, dplyr
+Suggests: testthat (>= 3.3.2)
