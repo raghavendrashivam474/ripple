@@ -1,99 +1,149 @@
-﻿# RIPPLE — Engineering & Contribution Guide
+﻿# RIPPLE Development Guide
 
-> **Project Identity:** An Interactive Information Diffusion Laboratory  
-> **Milestone Target:** `v0.1.0` — The First Propagation Laboratory  
-> **Governance Model:** Practical, solo-led open-source engineering standards
+## 1. Overview and Engineering Philosophy
 
----
-
-## 1. Engineering Principles
-
-1. **R-Native Engineering:** Idiomatic, clean R code structured with reproducible dependency isolation (`renv`).
-2. **Transparent Mathematical Assumptions:** Models must state all parameters, update orderings, and boundary conditions explicitly.
-3. **Reproducibility:** Every stochastic routine must accept an explicit PRNG seed and yield identical results across runs.
-4. **Separation of Concerns:** Strict decoupling between core simulation logic, comparative analytics, and Shiny UI/server code.
-5. **Deterministic Testing:** All core domain logic and numerical routines must be covered by unit tests using `testthat`.
-6. **Controlled Evolution:** No scope creep or unapproved architectural redesigns.
+RIPPLE is an interactive information diffusion laboratory built primarily in **R**, utilizing **Shiny** for exploration and reactive visualization. To ensure long-term stability, reproducibility, and collaborative rigor, all development adheres to strict engineering conventions, test-driven validation, and local dependency management.
 
 ---
 
-## 2. Git Workflow & Branch Strategy
+## 2. R Development Environment & Tooling
 
-RIPPLE uses a structured branch model tailored for verifiable, traceable progress:
+### 2.1 R Runtime Requirements
 
-* **Primary Branch (`main`):**
-  * Represents the stable, integrated baseline.
-  * Direct substantive commits and force-pushes (`git push --force`) to `main` are prohibited.
-  * Integration into `main` occurs via Pull Requests or explicit integration merges after verification.
+* **R Version:** R `>= 4.4.0` (Verified on R `4.6.2` 64-bit UCRT Windows/POSIX).
+* **Executables:** Ensure `R.exe` and `Rscript.exe` are accessible on your system or user `PATH`.
+* **Standard Verification:**
 
-* **Feature & Task Branches:**
-  * All active work must occur on dedicated branches branching off `main`.
-  * Branch naming conventions:
-    * `feat/<short-description>`: New functional features or simulation capabilities.
-    * `fix/<short-description>`: Bug fixes or model correction logic.
-    * `docs/<short-description>`: Documentation, architecture records, or vision updates.
-    * `refactor/<short-description>`: Code restructuring without functional behavior changes.
-    * `test/<short-description>`: Test suite expansion or deterministic verification.
-    * `chore/<short-description>`: Repository maintenance, dependencies, and configuration.
-
----
-
-## 3. Commit Message Conventions
-
-Commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) format:
-
-```text
-<type>(<optional scope>): <imperative summary>
-
-[optional detailed body explaining rationale and consequences]
-
-[optional issue/task reference, e.g., Task: R00.1.2]
+  ```powershell
+  Rscript.exe -e "cat(R.version.string, '\n')"
 
 ```
 
-### Commit Types
+### 2.2 Recommended Development Editors
 
-* **`feat`:** A new feature or simulation capability.
-* **`fix`:** A bug fix in simulation engines, models, or UI.
-* **`docs`:** Documentation changes only.
-* **`refactor`:** Code change that neither fixes a bug nor adds a feature.
-* **`test`:** Adding missing tests or correcting existing tests.
-* **`chore`:** Changes to build process, dependency configuration, or `.gitignore`.
-
-## 4. Architectural Change Control Procedure
-
-Contributors are strictly prohibited from silently altering RIPPLE's architectural design, public interfaces, or model assumptions.
-
-### Procedure for Proposing Changes
-
-If an architectural improvement or model modification is identified:
-
-1. Do not implement the change prematurely.
-2. Prepare an Architecture Decision Record (ADR) in markdown under:
-`docs/proposals/ADR-XXXX-<short-description>.md`
-3. Structure the ADR with:
-* **Status:** Proposed
-* **Context:** Current architecture and why this topic arises.
-* **Problem:** Limitations or defects in the current design.
-* **Considered Alternatives:** Other viable paths considered.
-* **Proposed Decision:** The exact structural or behavioral modification.
-* **Consequences & Trade-offs:** Positive, negative, and neutral impacts.
-* **Migration Impact:** Affected modules, tests, and future milestones.
+* **Visual Studio Code (Recommended Default):**
+* **Extension:** `REditorSupport.r` (R language server, syntax, IntelliSense).
+* **Terminal:** Integrated PowerShell / Bash terminal automatically activates `renv` when starting an R session.
 
 
-4. Submit the ADR to the Project Owner for formal review and decision.
-
-## 5. Testing & Quality Expectations (Future Milestones)
-
-When implementation begins in subsequent milestones (`R00.2+`):
-
-* All graph generators, simulation engines, and analytics routines must reside under `R/`.
-* Corresponding unit tests must reside under `tests/testthat/`.
-* Every Pull Request must satisfy:
-* Deterministic test execution passing cleanly (`devtools::test()`).
-* No uncommitted artifacts or workspace dumps (`.RData`).
-* Explicit seed reproducibility verified.
+* **RStudio Desktop (Alternative):**
+* Fully supported. Open `ripple` as an existing directory project. `.Rprofile` will automatically activate the local `renv` library.
 
 
+
+---
+
+## 3. Dependency Management with `renv`
+
+RIPPLE uses `renv` to maintain isolated, deterministic, and reproducible project-local package libraries.
+
+### 3.1 Architecture of `renv` in RIPPLE
+
+* **`.Rprofile`:** Automatically executes `source("renv/activate.R")` whenever an R session starts in the project root.
+* **`renv.lock`:** The declarative lockfile recording exact package versions, hashes, and CRAN repository endpoints.
+* **`renv/settings.json`:** Configured with `"snapshot.type": "all"` to capture explicitly installed core dependencies and tools.
+* **`renv/library/`:** The project-local package library (strictly ignored by Git in `.gitignore`).
+
+### 3.2 Approved Initial Dependency Set (`v0.1.0`)
+
+| Package | Domain / Responsibility | Approved Version |
+| --- | --- | --- |
+| `shiny` | Reactive user interface & web server | `1.15.0+` |
+| `igraph` | Network generation (Watts–Strogatz) & graph algorithms | `2.3.4+` |
+| `ggplot2` | Statistical diffusion plotting & curve comparison | `4.0.5+` |
+| `dplyr` | Tabular data transformation & simulation metrics | `1.2.1+` |
+| `testthat` | Automated unit, regression, and property testing | `3.3.2+` |
+| `renv` | Project environment & dependency lockfile management | `1.3.1+` |
+
+### 3.3 Developer Dependency Workflows
+
+#### A. Initial Project Onboarding (Restoring Dependencies)
+
+When cloning RIPPLE on a new machine or environment:
+
+```powershell
+# Open project root and restore packages recorded in renv.lock
+Rscript.exe -e "renv::restore()"
+
+```
+
+#### B. Installing a New Approved Dependency
+
+1. Verify architectural approval (submit ADR if introducing a new framework or major utility).
+2. Install package into local `renv` environment:
+```powershell
+Rscript.exe -e "renv::install('package_name')"
+
+```
+
+
+3. Test that package loads cleanly:
+```powershell
+Rscript.exe -e "library(package_name)"
+
+```
+
+
+4. Update `renv.lock` and commit the modified lockfile:
+```powershell
+Rscript.exe -e "renv::snapshot(type = 'all')"
+
+```
+
+
+
+#### C. Checking Environment Status
+
+To check if the local library is in sync with `renv.lock`:
+
+```powershell
+Rscript.exe -e "renv::status()"
+
+```
+
+#### D. Global vs Project-Local Dependency Isolation
+
+* Never rely on global user package libraries.
+* Always execute scripts within the project root where `renv` is active (`.libPaths()` pointing to `renv/library/...`).
+
+---
+
+## 4. Git Workflow & Branch Strategy
+
+We follow a modified GitHub Flow with strict branch protections on `main`.
+
+* **`main`:** Protected. Production-ready, passing all tests and ADR audits. Direct commits and force pushes are blocked.
+* **Feature / Task Branches:**
+* `feat/<milestone>-<description>`
+* `fix/<issue-id>-<description>`
+* `chore/<milestone>-<description>`
+* `docs/<topic>-<description>`
+
+
+
+---
+
+## 5. Commit Standards (Conventional Commits)
+
+**Format:** `<type>(<scope>): <short summary>`
+
+**Types:**
+
+* **`feat`:** New feature or simulation capability.
+* **`fix`:** Bug fix in algorithms or UI.
+* **`docs`:** Documentation only.
+* **`test`:** Adding or refactoring test suites.
+* **`chore`:** Build scripts, dependencies, configuration updates.
+* **`refactor`:** Code reorganization without behavioral change.
+
+---
+
+## 6. Architecture Decision Records (ADR) Protocol
+
+Before making material architectural changes:
+
+1. Create `docs/proposals/ADR-XXXX-<title>.md`.
+2. Follow standard structure (Context, Problem, Alternatives, Proposed Decision, Consequences).
+3. Submit for Project Lead review.
 
 ```
