@@ -1,4 +1,4 @@
-﻿# RIPPLE: An Interactive Information Diffusion Laboratory
+# RIPPLE: An Interactive Information Diffusion Laboratory
 
 > **"Don't just watch information spread. Understand why it spreads."**
 
@@ -24,7 +24,6 @@ RIPPLE utilizes a **hybrid simulation architecture** designed to preserve two di
    * Operates over explicit graph structures (Watts–Strogatz small-world networks in v0.1).
    * Models stochastic state transitions between discrete individuals (Susceptible $\rightarrow$ Informed).
    * Captures path dependency, local clustering effects, and network bottlenecks.
-
 2. **Aggregate Mathematical Simulation:**
    * Operates over differential/difference equation formulations of SI diffusion across homogeneous population compartments.
    * Provides rapid deterministic baselines for macro-level propagation speed and saturation.
@@ -39,7 +38,7 @@ The initial release (*The First Propagation Laboratory*) focuses on building a v
 
 | Dimension | v0.1.0 Target |
 | :--- | :--- |
-| **Primary Language** | R |
+| **Primary Language** | R (`>= 4.4.0`, verified on `4.6.2`) |
 | **User Interface** | Shiny |
 | **Network Topology** | Watts–Strogatz Small-World Network |
 | **Agent-Based Model** | Susceptible–Informed (SI) Diffusion |
@@ -53,42 +52,61 @@ The initial release (*The First Propagation Laboratory*) focuses on building a v
 ## 4. Current Development Status
 
 * **Current Milestone:** `RIPPLE-00` — Engineering Foundation
-* **Current Task:** `R00.1` — Repository Bootstrap
-* **Status:** **Early Foundation / In Progress**
+* **Current Sprint:** `R00.3` — Project Architecture & Directory Scaffolding
+* **Status:** **Architecture Implemented / In Progress**
 
-RIPPLE is in its foundational setup phase. No simulation engines, network generators, or Shiny presentation layers have been implemented yet. Current development focuses strictly on repository governance, documentation baselines, and architectural change controls.
+RIPPLE has established its reproducible runtime (`renv`), dependency lockfile, and architectural directory layout separating application UI (`app/`), computational engines (`R/`), test organization (`tests/`), experiments (`experiments/`), and assets (`www/`). Simulation algorithms and reactive Shiny components will be introduced in subsequent milestones.
 
 ---
 
 ## 5. Repository Structure
 
-The current repository layout reflects the foundational bootstrap state:
+The repository follows an R-native layered architecture designed for modularity, strict Shiny isolation, and testability:
 
 ```text
 ripple/
-├── .gitignore          # R, Shiny, renv, and OS-specific exclusion rules
-├── LICENSE             # MIT Open-Source License
-├── README.md           # Project identity, architecture summary, and status
-└── docs/               # Foundational engineering and design documentation
-    ├── PROJECT_VISION.md      # Purpose, philosophy, audience, and scope boundaries
-    ├── ARCHITECTURE.md        # Modular layered architecture and hybrid model design
-    ├── MODEL_ASSUMPTIONS.md   # SI diffusion mechanics and small-world hypotheses
-    └── DEVELOPMENT.md         # Git workflow, branch/commit standards, and ADR protocol
-
+├── app/                  # Shiny presentation layer (UI, server, modules)
+│   └── modules/          # User-facing modules (network, sim, comparison, learning)
+├── R/                    # Reusable, Shiny-independent computational logic
+│   ├── domain/           # Core domain entities (Experiment, Population, Results)
+│   ├── network/          # Network generation (Watts-Strogatz)
+│   ├── simulation/       # Independent simulation engines (Agent SI, Math SI)
+│   ├── analysis/         # Metrics, trajectory alignment, comparative analysis
+│   ├── services/         # Cross-layer services (orchestration, export)
+│   └── validation/       # Centralized parameter and configuration validators
+├── tests/
+│   └── testthat/         # Automated unit, regression, and property tests (R00.4+)
+├── experiments/          # Reproducible experiment configurations and outputs
+├── www/                  # Static assets (CSS stylesheet)
+├── docs/                 # Architectural, model, and sprint documentation
+│   ├── PROJECT_VISION.md
+│   ├── ARCHITECTURE.md
+│   ├── MODEL_ASSUMPTIONS.md
+│   ├── DEVELOPMENT.md
+│   └── sprints/          # Sprint plans and post-completion reports
+├── DESCRIPTION           # R package metadata
+├── renv.lock             # Deterministic dependency lockfile
+├── .Rprofile             # Project startup and renv activation hook
+├── .gitignore            # R/Shiny/renv exclusion rules
+└── LICENSE               # MIT Open-Source License
 ```
-
-> **Note:** Application source modules (`R/`), Shiny UI/server files (`app.R`), and automated test suites (`tests/`) will be introduced in subsequent RIPPLE-00 milestone tasks.
 
 ## 6. Development, Workflow & Governance
 
 RIPPLE follows strict engineering standards designed for scientific clarity and reproducibility:
 
-* **Branching Strategy:** Lightweight feature branches (`feat/`, `fix/`, `docs/`, `refactor/`, `test/`) merged into a protected `main` branch via Pull Requests. Direct pushes to `main` are restricted.
-* **Commit Conventions:** Structured Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, etc.).
-* **Architectural Change Control:** Contributors are not permitted to silently alter project architecture or finalized model assumptions. Any proposed change requires an Architecture Decision Record (`docs/proposals/ADR-XXXX-*.md`) submitted for Project Owner review.
+   - Branching Strategy: Feature branches (`feat/`, `fix/`, `docs/`, `chore/`) merged into protected
+     `main` via Pull Requests. Direct pushes to main are restricted.
+   - Commit Conventions: Structured Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
+   - Dependency Isolation: Strict local package isolation using `renv.` Global library contamination is 
+     forbidden.
+   - Architectural Change Control: Contributors are not permitted to silently alter project architecture or
+     finalized model assumptions. Any proposed change requires an Architecture Decision Record
+     (`docs/proposals/ADR-XXXX-*.md`) submitted for Project Lead review.
 
-For full development setup, workflow standards, and testing procedures, consult [`docs/DEVELOPMENT.md`](https://www.google.com/search?q=docs/DEVELOPMENT.md).
+For complete onboarding instructions, environment setup, and development conventions, see 
+`docs/DEVELOPMENT.md`.
 
 ## 7. License
 
-This project is licensed under the MIT License — see the [`LICENSE`](https://www.google.com/search?q=LICENSE) file for details.
+> This project is licensed under the MIT License — see the LICENSE file for details.
